@@ -32,10 +32,21 @@ src/
 - Lógica pura (cálculos) fuera del componente, en funciones testeables.
 - Sin estado global ni librerías nuevas.
 
+## Accesibilidad y textos
+
+- La información importante no depende solo del color: siempre hay también un texto (por ejemplo "Ganó X").
+- Los textos que ve la persona son constantes con nombre, en español.
+- Las listas llevan `aria-label` y se arman con `<ul>`/`<li>`.
+
+## Estados
+
+- Si una lista puede venir vacía, muestra un mensaje explícito ("No hay partidos todavía"), nunca queda en blanco.
+- Un componente que busca datos (en un hook) contempla carga (`role="status"`) y error (`role="alert"`, mensaje claro en español).
+
 ## Límites propios
 
 - Componente: máximo 60 líneas de JSX + lógica.
-- Props: máximo 5. Más → agrupar en un objeto tipado.
+- Props: máximo 4. Más → agrupar en un objeto tipado.
 
 ## TypeScript
 
