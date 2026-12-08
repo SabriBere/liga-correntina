@@ -1,5 +1,17 @@
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddOpenApi();
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(opciones => opciones.SwaggerEndpoint("/openapi/v1.json", "Liga API"));
+}
+
+const int MinFecha = 1;
+const int MinGoles = 0;
+const string MensajePartidoInvalido = "Partido inválido";
+const string MensajeEquipoInexistente = "Equipo inexistente";
 
 Equipo[] equipos =
 [
@@ -32,9 +44,43 @@ List<Partido> partidos =
 
 app.MapGet("/equipos", () => equipos);
 
+app.MapPost("/partidos", (NuevoPartido nuevo) =>
+{
+    if (!EsPartidoValido(nuevo, equipos))
+        return Results.Problem(MensajePartidoInvalido, statusCode: StatusCodes.Status400BadRequest);
+
+    var partido = new Partido(partidos.Max(p => p.Id) + 1, nuevo.Fecha!.Value, nuevo.Local!, nuevo.Visitante!,
+        nuevo.GolesLocal, nuevo.GolesVisitante);
+    partidos.Add(partido);
+    return Results.Created($"/equipos/{partido.Local}/partidos", partido);
+})
+.WithName("CargarPartido")
+.Produces<Partido>(StatusCodes.Status201Created)
+.ProducesProblem(StatusCodes.Status400BadRequest);
+
+app.MapGet("/equipos/{id}/partidos", (string id) =>
+{
+    if (!equipos.Any(e => e.Id == id))
+        return Results.Problem(MensajeEquipoInexistente, statusCode: StatusCodes.Status404NotFound);
+
+    return Results.Ok(partidos.Where(p => p.Local == id || p.Visitante == id).OrderBy(p => p.Fecha));
+})
+.WithName("ObtenerPartidosDeEquipo")
+.Produces<IEnumerable<Partido>>()
+.ProducesProblem(StatusCodes.Status404NotFound);
+
 app.Run();
 
+static bool EsPartidoValido(NuevoPartido nuevo, Equipo[] equipos)
+{
+    var hayDatos = nuevo.Fecha >= MinFecha && nuevo.GolesLocal >= MinGoles && nuevo.GolesVisitante >= MinGoles;
+    var existenEquipos = equipos.Any(e => e.Id == nuevo.Local) && equipos.Any(e => e.Id == nuevo.Visitante);
+    return hayDatos && existenEquipos && nuevo.Local != nuevo.Visitante;
+}
+
 public record Equipo(string Id, string Nombre);
+
+public record NuevoPartido(int? Fecha, string? Local, string? Visitante, int? GolesLocal, int? GolesVisitante);
 
 public record Partido(int Id, int Fecha, string Local, string Visitante, int? GolesLocal, int? GolesVisitante);
 

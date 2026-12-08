@@ -46,7 +46,8 @@ tests/Liga.Api.Tests/
 
 - Usar el soporte de OpenAPI de .NET 10: `builder.Services.AddOpenApi()` y `app.MapOpenApi()` (solo en Development).
 - Cada endpoint declara `.WithName(...)`, `.Produces<T>(...)` y `.ProducesProblem(...)` para los errores, así el documento queda completo.
-- Para probar a mano se usa el documento en `/openapi/v1.json` o un archivo `Liga.Api.http` en `src/Liga.Api/`. No se agrega una UI (Swagger UI, Scalar) porque sería una dependencia nueva.
+- Para probar a mano se usa Swagger UI en `/swagger` (solo en Development), con `UseSwaggerUI` apuntando a `/openapi/v1.json`.
+- Paquetes permitidos para esto: `Microsoft.AspNetCore.OpenApi` y `Swashbuckle.AspNetCore.SwaggerUI`. Es la excepción a "sin dependencias NuGet nuevas"; no se agregan otros.
 
 ## Límites propios
 

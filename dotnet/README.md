@@ -24,3 +24,10 @@ Los datos se guardan en memoria.
 El pedido está incompleto a propósito: descubrí qué falta decidir.
 
 Probar a mano: `dotnet run --project src/Liga.Api` (puerto 5080)
+
+## Implementado
+
+- `POST /partidos`: carga un resultado (`fecha`, `local`, `visitante`, `golesLocal`, `golesVisitante`). Responde `201` con el partido y su `id`, o `400` si los datos son inválidos.
+- `GET /equipos/{id}/partidos`: partidos del equipo ordenados por fecha, o `404` si no existe.
+- OpenAPI en `/openapi/v1.json` y Swagger UI en `/swagger` (solo en Development). Paquetes `Microsoft.AspNetCore.OpenApi` y `Swashbuckle.AspNetCore.SwaggerUI` agregados como excepción aprobada.
+- Probar: `dotnet run --project src/Liga.Api` y abrir `http://localhost:5080/swagger` o usar `curl`. Tests: `dotnet test --filter "Category!=E2E"` y `--filter "Category=E2E"`.
