@@ -1,6 +1,8 @@
 # Estándares: dotnet/
 
-Stack: ASP.NET Core 10, xUnit. Además de [general.md](general.md).
+Stack: .NET 10, ASP.NET Core 10, xUnit. Además de [general.md](general.md).
+
+La API se crea desde cero en `dotnet/` (target `net10.0`).
 
 ## Nombres
 
@@ -27,11 +29,24 @@ src/Liga.Api/
 tests/Liga.Api.Tests/
 ```
 
+- Si el README del módulo indica en qué archivo va el código, gana el README (por ejemplo `Program.cs`).
 - Minimal API. Cada recurso expone `MapEquipos(this WebApplication app)`.
-- `Program.cs` solo arma y registra; no tiene lógica.
+- `Program.cs` arma y registra. Si el README del módulo lo pide, también aloja los endpoints de la tarea.
 - Modelos como `record` inmutables.
 - Nullable activo: `int?` para goles de partidos sin jugar, nunca `-1`.
 - Sin dependencias NuGet nuevas.
+
+## Datos
+
+- Sin base de datos: los datos viven en memoria, en colecciones declaradas en `Program.cs`.
+- Si hay dos usos reales, se extrae a una interfaz registrada como `Singleton`.
+- Los datos se pierden al reiniciar la API; es esperado.
+
+## OpenAPI
+
+- Usar el soporte de OpenAPI de .NET 10: `builder.Services.AddOpenApi()` y `app.MapOpenApi()` (solo en Development).
+- Cada endpoint declara `.WithName(...)`, `.Produces<T>(...)` y `.ProducesProblem(...)` para los errores, así el documento queda completo.
+- Para probar a mano se usa el documento en `/openapi/v1.json` o un archivo `Liga.Api.http` en `src/Liga.Api/`. No se agrega una UI (Swagger UI, Scalar) porque sería una dependencia nueva.
 
 ## Límites propios
 
